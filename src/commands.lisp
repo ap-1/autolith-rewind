@@ -34,7 +34,8 @@
                       :kind          ':restart
                       :title         title
                       :content       (list :choices choices :default-id default-id
-                                           :search-p t :visible-count 15)
+                                           :search-p t :visible-count 15
+                                           :hint "")
                       :actions       '((:id :choose :label "Choose") (:id :cancel :label "Cancel"))
                       :answer-schema '((:action :choose :schema (:type :string))
                                        (:action :cancel :schema (:type :null))))))
@@ -77,10 +78,10 @@
   (destructuring-bind (sequence depth node) row
     (declare (ignore sequence))
     (list :id    (row-id row)
-          :label (format nil "~V@T~A" (* 2 depth)
+          :label (format nil "~{~A~}~A" (make-list depth :initial-element "│ ")
                          (if node
                              (bounded-string (sanitize-text (node-text node) :single-line-p t) :limit 120)
-                             "(return to the end of this branch)"))
+                             "(end of branch)"))
           ;; The picker shows :name as a description after the label.
           :name  "")))
 
