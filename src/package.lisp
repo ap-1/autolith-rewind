@@ -9,21 +9,21 @@
                 #:log-transform)
   (:import-from #:autolith
                 ;; conversations
-                #:conversation--apply-record
-                #:conversation--from-header
-                #:conversation--map-segment-records
-                #:conversation--map-storage-records
-                #:conversation--map-window-segment
-                #:conversation--peek-segment-header
-                #:conversation--project-record
+                #:conversation/apply-record
+                #:conversation/from-header
+                #:conversation/map-segment-records
+                #:conversation/map-storage-records
+                #:conversation/map-window-segment
+                #:conversation/peek-segment-header
+                #:conversation/project-record
                 #:conversation-append-lock
                 #:conversation-append-record
                 #:conversation-chunk-pathname
                 #:conversation-chunk-start-sequence
-                #:conversation-compaction--commit
-                #:conversation-compaction--repair-output
-                #:conversation-compaction--repaired-output-p
-                #:conversation-compaction--serialize-item
+                #:conversation-compaction/commit
+                #:conversation-compaction/repair-output
+                #:conversation-compaction/repaired-output-p
+                #:conversation-compaction/serialize-item
                 #:conversation-create
                 #:conversation-created-at
                 #:conversation-delete-artifacts
@@ -74,7 +74,7 @@
                 #:application-interaction-close
                 #:application-interaction-open
                 #:application-present-document
-                #:application-transcript--publish
+                #:application-transcript/publish
                 #:application-transcript-reset
                 #:bounded-string
                 #:client-evaluation-error

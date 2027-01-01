@@ -19,7 +19,6 @@
                     nil)))
 
 (defun path-ranges (pathname)
-  "Return the (FIRST . LAST) sequence ranges on the current path."
   (loop with end = most-positive-fixnum
         for segment in (reverse (conversation-storage-pathnames pathname))
         for start = (conversation-chunk-start-sequence segment)
@@ -30,7 +29,7 @@
         finally (return (append ranges (list (cons 0 end))))))
 
 (defun install-history-filter ()
-  (sb-int:encapsulate 'conversation--map-window-segment 'rewind
+  (sb-int:encapsulate 'conversation/map-window-segment 'rewind
                       (lambda (function pathname segment visit &rest arguments)
                         (let ((ranges (path-ranges pathname)))
                           (apply function pathname segment
@@ -42,7 +41,7 @@
                                  arguments)))))
 
 (defun remove-history-filter ()
-  (sb-int:unencapsulate 'conversation--map-window-segment 'rewind))
+  (sb-int:unencapsulate 'conversation/map-window-segment 'rewind))
 
 ;;;; -- Rewinding --
 
@@ -52,24 +51,24 @@
          (segment  (or (find-if (lambda (start) (<= start sequence)) segments
                                 :key #'conversation-chunk-start-sequence :from-end t)
                        (first segments)))
-         (snapshot (conversation--from-header pathname segment (conversation--peek-segment-header segment))))
+         (snapshot (conversation/from-header pathname segment (conversation/peek-segment-header segment))))
     (block replay
-      (conversation--map-segment-records
+      (conversation/map-segment-records
        pathname segment
        (lambda (record)
          (when (> (getf (rest record) :seq) sequence)
            (return-from replay))
-         (conversation--apply-record snapshot record))))
+         (conversation/apply-record snapshot record))))
     snapshot))
 
 (defun context-rows (snapshot)
   (let ((plan (reconcile-items (conversation-input-items snapshot)
                                :preserve-order-p t
-                               :repaired-output-p #'conversation-compaction--repaired-output-p)))
+                               :repaired-output-p #'conversation-compaction/repaired-output-p)))
     (mapcar (lambda (item)
-              (conversation-compaction--serialize-item (conversation-projection snapshot) item))
+              (conversation-compaction/serialize-item (conversation-projection snapshot) item))
             ;; The turn may have stopped between a tool call and its output.
-            (reconciliation-items plan :repair-output #'conversation-compaction--repair-output))))
+            (reconciliation-items plan :repair-output #'conversation-compaction/repair-output))))
 
 (defun rewind-conversation (conversation sequence)
   (with-recursive-lock-held ((conversation-append-lock conversation))
@@ -81,8 +80,8 @@
                              :cutoff-seq    (1- next)
                              :carry-forward (context-rows snapshot))))
       ;; Catch a bad record before it gets written to the log.
-      (conversation--project-record ':summary snapshot (list* :seq next properties))
-      (conversation-compaction--commit conversation (cons ':summary properties) (conversation-projection snapshot))
+      (conversation/project-record ':summary snapshot (list* :seq next properties))
+      (conversation-compaction/commit conversation (cons ':summary properties) (conversation-projection snapshot))
       ;; Keep rewound messages from showing up when the channel is reopened.
       (deque-clear (conversation-transcript-tail conversation))
       (setf (conversation-transcript-tail-octets conversation) 0)
@@ -90,7 +89,7 @@
   nil)
 
 ;; Without the lode, the model also sees the :content text.
-(defmethod conversation--project-record :around ((kind (eql ':summary)) conversation properties)
+(defmethod conversation/project-record :around ((kind (eql ':summary)) conversation properties)
   (multiple-value-prog1 (call-next-method)
     (when (rewind-target (cons kind properties))
       (setf (conversation-input-items conversation)
@@ -103,7 +102,7 @@
   (text "")
   (images nil)
   (parent nil)
-  ;; where the conversation last left this message for another branch
+  ;; last switch from this message to another branch
   (end nil)
   ;; newest first
   (children nil))
@@ -115,12 +114,11 @@
        (stringp (getf (rest record) :content))))
 
 (defun read-tree (conversation)
-  "Return the root node and the newest message on the current path."
   (let* ((root (make-node))
          (tip  root)
          (tips (list (cons 0 root))))
     (when (conversation-persisted-p conversation)
-      (conversation--map-storage-records
+      (conversation/map-storage-records
        (conversation-pathname conversation)
        (lambda (record)
          (let ((sequence (getf (rest record) :seq))

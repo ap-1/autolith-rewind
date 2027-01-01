@@ -5,8 +5,8 @@
   (:import-from #:autolith
                 #:channel-subscription-attachment-ready
                 #:channel-view
-                #:channel-view--finish
-                #:channel-view-interaction--show-picker
+                #:channel-view/finish
+                #:channel-view-interaction/show-picker
                 #:channel-view-interaction-descriptor
                 #:channel-view-interaction-picker
                 #:channel-view-read-only-p
@@ -41,12 +41,12 @@
   nil)
 
 (defun switch-channel (identifier)
-  (channel-view--finish *view* (list ':switch :session-id identifier)))
+  (channel-view/finish *view* (list ':switch :session-id identifier)))
 
 ;;;; -- Search --
 
 ;; Show the search text in place of the tree's empty hint.
-(sb-int:encapsulate 'channel-view-interaction--show-picker 'rewind
+(sb-int:encapsulate 'channel-view-interaction/show-picker 'rewind
                     (lambda (function ui entry)
                       (funcall function ui entry)
                       (when (equal (terminal-ui-selector-hint ui) "")

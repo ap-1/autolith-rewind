@@ -2,6 +2,8 @@
 
 An [Autolith](https://github.com/lambda-symbolics/autolith) lode for rewinding, forking, and browsing conversation trees.
 
+This lode is written for Autolith 0.85.0 and uses internal functions that may change in other versions.
+
 ## Setup
 
 Declare the lode in `~/.config/autolith/init.lisp`:

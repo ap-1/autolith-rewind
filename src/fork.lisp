@@ -7,7 +7,7 @@
         (conversation-title-normalize (format nil "Fork: ~A" title)))))
 
 (defun plist-with (plist &rest replacements)
-  "Return a copy of PLIST with the REPLACEMENTS for keys it already has."
+  "Return a copy of PLIST with REPLACEMENTS for existing keys only."
   (loop for (key value) on plist by #'cddr
         for replacement = (member key replacements)
         append (list key (if replacement (second replacement) value))))

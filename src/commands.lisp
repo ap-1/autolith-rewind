@@ -19,12 +19,12 @@
 
 (defun refresh-transcript (application)
   (application-transcript-reset application)
-  ;; Clients start over when an append does not match a stream they know.
-  (application-transcript--publish application (list :op          ':append
-                                                     :id          (make-identifier)
-                                                     :offset      0
-                                                     :text        ""
-                                                     :retain-from 0))
+  ;; Clients start over when an append does not match a known stream.
+  (application-transcript/publish application (list :op          ':append
+                                                    :id          (make-identifier)
+                                                    :offset      0
+                                                    :text        ""
+                                                    :retain-from 0))
   (application-clients-publish-state application))
 
 (defun pick (application title choices default-id)
